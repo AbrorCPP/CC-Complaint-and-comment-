@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="search-hero">
+    <h1>Poliklinika yoki shifokorni toping</h1>
+    <p>Xizmat ko'rsatish sifatini yaxshilashda o'z hissangizni qo'shing.</p>
+    <form action="{% url 'home' %}" method="get" class="search-form">
+        <input type="text" name="q" value="{{ query }}" placeholder="Poliklinika nomi yoki shifokor familiyasi...">
+        <button type="submit" class="btn-primary">Qidirish</button>
+    </form>
+</div>
+
+{% if query %}
+    <h2>Qidiruv natijalari: "{{ query }}"</h2>
+{% else %}
+    <h2>Top Poliklinikalar</h2>
+{% endif %}
+
+<div class="grid-2">
+    {% for clinic in clinics %}
+    <div class="card">
+        <h3 class="card-title">{{ clinic.name }}</h3>
+        <p><strong>Manzil:</strong> {{ clinic.region }}, {{ clinic.address }}</p>
+        <p class="stars">
+            {% if clinic.average_rating %}
+                ★ {{ clinic.average_rating }}
+            {% else %}
+                Baho berilmagan
+            {% endif %}
+        </p>
+        <a href="{% url 'clinic_detail' clinic.pk %}" class="btn-outline" style="display:inline-block; margin-top:1rem;">Batafsil</a>
+    </div>
+    {% empty %}
+    <p>Hech narsa topilmadi.</p>
+    {% endfor %}
+</div>
+
+{% if not query %}
+    <h2 style="margin-top: 3rem;">Top Shifokorlar</h2>
+{% endif %}
+
+<div class="grid-2">
+    {% for doctor in doctors %}
+    <div class="card">
+        <h3 class="card-title">{{ doctor.first_name }} {{ doctor.last_name }}</h3>
+        <p><strong>Mutaxassisligi:</strong> {{ doctor.specialization }}</p>
+        <p><strong>Poliklinika:</strong> {{ doctor.polyclinic.name }}</p>
+        <p class="stars">
+            {% if doctor.average_rating %}
+                ★ {{ doctor.average_rating }}
+            {% else %}
+                Baho berilmagan
+            {% endif %}
+        </p>
+        <a href="{% url 'doctor_detail' doctor.pk %}" class="btn-outline" style="display:inline-block; margin-top:1rem;">Batafsil</a>
+    </div>
+    {% empty %}
+    {% if query %}<p>Hech narsa topilmadi.</p>{% endif %}
+    {% endfor %}
+</div>
+{% endblock %}

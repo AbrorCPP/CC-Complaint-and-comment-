@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="card">
+    <h1 class="card-title" style="font-size: 2rem;">{{ clinic.name }}</h1>
+    <p><strong>Manzil:</strong> {{ clinic.region }}, {{ clinic.address }}</p>
+    <p class="stars" style="font-size: 1.5rem;">O'rtacha reyting: ★ {{ clinic.average_rating|default:"0" }}</p>
+    
+    <div style="margin-top: 2rem;">
+        <a href="{% url 'add_clinic_review' clinic.pk %}" class="btn-primary">Shikoyat yoki Reyting qoldirish</a>
+    </div>
+</div>
+
+<h2>Shifokorlar</h2>
+<div class="grid-2">
+    {% for doctor in doctors %}
+    <div class="card">
+        <h3>{{ doctor.first_name }} {{ doctor.last_name }}</h3>
+        <p>{{ doctor.specialization }}</p>
+        <p class="stars">★ {{ doctor.average_rating|default:"0" }}</p>
+        <a href="{% url 'doctor_detail' doctor.pk %}" class="btn-outline">Profil</a>
+    </div>
+    {% empty %}
+    <p>Hozircha shifokorlar kiritilmagan.</p>
+    {% endfor %}
+</div>
+
+<h2 style="margin-top: 3rem;">Poliklinika bo'yicha fikrlar</h2>
+{% for review in reviews %}
+<div class="card">
+    <div style="display: flex; justify-content: space-between;">
+        <strong>{% if review.is_anonymous %}Anonim{% else %}{{ review.user.first_name|default:review.user.username }}{% endif %}</strong>
+        <span class="stars">★ {{ review.rating }}</span>
+    </div>
+    <p style="margin-top: 1rem; color: #555;">{{ review.comment }}</p>
+    <small style="color: #999;">{{ review.created_at|date:"d.m.Y H:i" }}</small>
+</div>
+{% empty %}
+<p>Hali fikrlar yo'q.</p>
+{% endfor %}
+{% endblock %}
